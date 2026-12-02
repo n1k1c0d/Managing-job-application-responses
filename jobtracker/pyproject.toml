@@ -14,7 +14,7 @@ dependencies = [
 dev = ["pytest>=8", "pytest-django>=4.9", "ruff>=0.11"]
 
 [tool.uv]
-# Рабочая папка в OneDrive не поддерживает жёсткие ссылки на кэш uv.
+# Кэш uv и рабочая папка могут находиться на разных дисках.
 link-mode = "copy"
 
 [tool.ruff]
@@ -26,4 +26,4 @@ select = ["E", "F", "I", "W"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-testpaths = ["applications/tests"]
+testpaths = ["applications/tests", "config"]

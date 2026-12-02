@@ -10,7 +10,9 @@ JobTracker помогает вести отклики на вакансии. В 
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-До первого запуска базы задайте в `.env` свои `POSTGRES_PASSWORD` и `DJANGO_SECRET_KEY`. Если порт 5432 занят, укажите свободный порт в `POSTGRES_PORT`. Его используют и Docker Compose, и Django.
+До первого запуска базы задайте в `.env` отдельные случайные значения для `DJANGO_SECRET_KEY` и `POSTGRES_PASSWORD`. Для получения каждого значения выполните `uv run python -c "import secrets; print(secrets.token_hex(48))"` в своём терминале. При переносе проекта с существующим томом PostgreSQL сохраните прежний пароль базы.
+
+Для запуска нужны `DJANGO_SECRET_KEY` и все пять параметров `POSTGRES_*` из примера. Если порт 5432 занят, задайте свободный порт от 1 до 65535 в `POSTGRES_PORT`. Docker публикует его на `127.0.0.1`, а Django подключается к нему с хоста. `DJANGO_DEBUG` по умолчанию выключен и принимает пары `true/false`, `yes/no`, `on/off`, `1/0`. Имена в `DJANGO_ALLOWED_HOSTS` разделяются запятыми. Значения из окружения процесса имеют приоритет над `.env`.
 
 ```powershell
 uv sync --locked
