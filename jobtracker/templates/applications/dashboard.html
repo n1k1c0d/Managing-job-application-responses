@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет · JobTracker{% endblock %}
+
+{% block content %}
+    <h1>Личный кабинет</h1>
+    <p>Добро пожаловать, {{ user.get_username }}!</p>
+{% endblock %}

@@ -3,11 +3,10 @@ from django.urls import reverse
 from applications.models import JobApplication
 
 
-def test_home_leads_to_admin_login(client):
-    response = client.get(reverse("home"), follow=True)
+def test_admin_index_leads_to_admin_login(client):
+    response = client.get(reverse("admin:index"), follow=True)
 
     assert response.redirect_chain == [
-        (reverse("admin:index"), 302),
         (f"{reverse('admin:login')}?next={reverse('admin:index')}", 302),
     ]
     assert response.status_code == 200

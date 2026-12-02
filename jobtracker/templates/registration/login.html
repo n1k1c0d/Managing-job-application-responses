@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block title %}Вход · JobTracker{% endblock %}
+
+{% block content %}
+    <h1>Вход в JobTracker</h1>
+    <form method="post" action="{% url 'accounts:login' %}">
+        {% csrf_token %}
+        <div class="fields">{{ form.as_div }}</div>
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit">Войти</button>
+    </form>
+{% endblock %}

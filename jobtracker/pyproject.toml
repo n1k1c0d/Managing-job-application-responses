@@ -27,4 +27,4 @@ select = ["E", "F", "I", "W"]
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 python_files = ["test_*.py", "*_test.py"]
-testpaths = ["applications/tests", "config"]
+testpaths = ["accounts/tests", "applications/tests", "config"]
