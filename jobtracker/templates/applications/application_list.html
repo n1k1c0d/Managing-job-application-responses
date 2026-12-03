@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Мои отклики · JobTracker{% endblock %}
+{% block main_class %}workspace{% endblock %}
+{% block content %}
+    <h1>Мои отклики</h1>
+    <a class="primary" href="{% url 'applications:create' %}">Добавить отклик</a>
+    <ul class="records">
+        {% for application in applications %}
+            <li>
+                <h2><a href="{% url 'applications:detail' application.pk %}">{{ application.title }}</a></h2>
+                <p>{{ application.company }}</p>
+                <dl class="facts">
+                    <div><dt>Статус</dt><dd>{{ application.get_status_display }}</dd></div>
+                    <div><dt>Зарплата в месяц</dt><dd>{% if application.salary != None %}{{ application.salary }} ₽{% else %}Не указана{% endif %}</dd></div>
+                    <div><dt>Дата отклика</dt><dd>{{ application.applied_at|date:"d.m.Y"|default:"Не указана" }}</dd></div>
+                </dl>
+                <div class="actions">
+                    <a href="{% url 'applications:update' application.pk %}">Редактировать</a>
+                    <a class="danger" href="{% url 'applications:delete' application.pk %}">Удалить</a>
+                </div>
+            </li>
+        {% empty %}
+            <li>У вас пока нет откликов.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

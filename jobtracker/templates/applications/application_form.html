@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{% if object %}Редактировать отклик{% else %}Новый отклик{% endif %} · JobTracker{% endblock %}
+{% block content %}
+    <h1>{% if object %}Редактировать отклик{% else %}Новый отклик{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        <div class="fields">{{ form.as_div }}</div>
+        <div class="actions">
+            <button type="submit">Сохранить</button>
+            {% if object %}<a href="{% url 'applications:detail' object.pk %}">Отмена</a>{% else %}<a href="{% url 'applications:list' %}">Отмена</a>{% endif %}
+        </div>
+    </form>
+{% endblock %}

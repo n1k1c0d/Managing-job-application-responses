@@ -17,7 +17,7 @@
         h1 { margin: 0 0 1.25rem; font-size: 1.75rem; line-height: 1.2; }
         p { margin: 0; }
         label { display: block; font-weight: 600; }
-        input:not([type=hidden]) { width: 100%; margin-top: .3rem; padding: .65rem; border: 1px solid #869a90; border-radius: .35rem; font: inherit; }
+        input:not([type=hidden]), select, textarea { width: 100%; margin-top: .3rem; padding: .65rem; border: 1px solid #869a90; border-radius: .35rem; font: inherit; }
         .fields > div { margin-bottom: 1rem; }
         .helptext { font-size: .875rem; color: #4a6056; }
         .helptext ul, .errorlist { margin: .4rem 0; padding-left: 1.25rem; }
@@ -26,7 +26,19 @@
         nav button { color: #185e4c; background: #edf3ee; padding: .4rem .8rem; }
         :focus-visible { outline: 3px solid #3c8169; outline-offset: 3px; }
         .message { margin-bottom: 1rem; padding: .75rem 1rem; border-left: 3px solid #277856; background: #e6f3e8; }
-        .username, h1, p { overflow-wrap: anywhere; }
+        main.workspace { width: min(52rem, calc(100% - 2rem)); }
+        .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; margin-top: 1rem; }
+        .primary { display: inline-block; padding: .6rem 1rem; border-radius: .35rem; background: #18624d; color: white; font-weight: 600; text-decoration: none; }
+        .danger { color: #962e2b; }
+        button.danger { background: #962e2b; color: white; }
+        .records { padding: 0; list-style: none; }
+        .records li { padding: 1.25rem 0; border-top: 1px solid #d5dfd8; }
+        .records h2 { margin: 0; font-size: 1.15rem; }
+        .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1rem; }
+        dt { font-size: .875rem; color: #4a6056; }
+        dd { margin: 0; }
+        .notes { white-space: pre-wrap; }
+        .username, h1, h2, p, dd { overflow-wrap: anywhere; }
     </style>
 </head>
 <body>
@@ -34,6 +46,9 @@
     <nav aria-label="Основная навигация">
         <a class="brand" href="{% url 'dashboard' %}">JobTracker</a>
         {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Главная</a>
+            <a href="{% url 'applications:list' %}">Мои отклики</a>
+            <a href="{% url 'applications:create' %}">Добавить отклик</a>
             <span class="username">{{ user.get_username }}</span>
             <form method="post" action="{% url 'accounts:logout' %}">
                 {% csrf_token %}
@@ -45,7 +60,7 @@
         {% endif %}
     </nav>
 </header>
-<main>
+<main class="{% block main_class %}{% endblock %}">
     {% for message in messages %}
         <p class="message" role="status">{{ message }}</p>
     {% endfor %}

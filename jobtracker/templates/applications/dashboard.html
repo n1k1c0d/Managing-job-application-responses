@@ -5,4 +5,5 @@
 {% block content %}
     <h1>Личный кабинет</h1>
     <p>Добро пожаловать, {{ user.get_username }}!</p>
+    <div class="actions"><a class="primary" href="{% url 'applications:list' %}">Перейти к откликам</a></div>
 {% endblock %}
