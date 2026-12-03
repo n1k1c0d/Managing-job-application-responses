@@ -1,5 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
+from django.db.models import F, Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -23,6 +24,64 @@ class JobApplicationListView(OwnerRequiredMixin, ListView):
     model = JobApplication
     template_name = "applications/application_list.html"
     context_object_name = "applications"
+    search_limit = 200
+    sort_options = {
+        "newest": ("Сначала новые", ("-created_at", "-id")),
+        "oldest": ("Сначала старые", ("created_at", "id")),
+        "salary_desc": (
+            "По убыванию зарплаты",
+            (F("salary").desc(nulls_last=True), "-id"),
+        ),
+        "salary_asc": (
+            "По возрастанию зарплаты",
+            (F("salary").asc(nulls_last=True), "id"),
+        ),
+    }
+
+    def get_queryset(self):
+        self.owned_applications = super().get_queryset()
+        queryset = self.owned_applications
+        params = self.request.GET
+        self.query = " ".join(params.get("q", "").split())
+        self.search_error = ""
+        if len(self.query) > self.search_limit:
+            self.search_error = (
+                f"Введите не более {self.search_limit} символов для поиска."
+            )
+        elif "\x00" in self.query:
+            self.search_error = "Поисковый запрос содержит недопустимый символ."
+        elif self.query:
+            queryset = queryset.filter(
+                Q(title__icontains=self.query) | Q(company__icontains=self.query)
+            )
+
+        status = params.get("status", "")
+        self.status = status if status in JobApplication.Status.values else ""
+        if self.status:
+            queryset = queryset.filter(status=self.status)
+
+        sort = params.get("sort", "")
+        self.sort = sort if sort in self.sort_options else "newest"
+        return queryset.order_by(*self.sort_options[self.sort][1])
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        filtering = self.status or (self.query and not self.search_error)
+        context.update(
+            q=self.query,
+            status=self.status,
+            sort=self.sort,
+            search_error=self.search_error,
+            search_limit=self.search_limit,
+            statuses=JobApplication.Status.choices,
+            sort_choices=[
+                (key, label) for key, (label, _) in self.sort_options.items()
+            ],
+            no_matches=bool(filtering)
+            and not self.object_list
+            and self.owned_applications.exists(),
+        )
+        return context
 
 
 class JobApplicationDetailView(OwnerRequiredMixin, DetailView):

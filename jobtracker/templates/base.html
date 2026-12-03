@@ -31,6 +31,8 @@
         .primary { display: inline-block; padding: .6rem 1rem; border-radius: .35rem; background: #18624d; color: white; font-weight: 600; text-decoration: none; }
         .danger { color: #962e2b; }
         button.danger { background: #962e2b; color: white; }
+        .list-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1rem; margin: 1.5rem 0 1rem; }
+        .list-filters .actions { grid-column: 1 / -1; margin: 0; }
         .records { padding: 0; list-style: none; }
         .records li { padding: 1.25rem 0; border-top: 1px solid #d5dfd8; }
         .records h2 { margin: 0; font-size: 1.15rem; }

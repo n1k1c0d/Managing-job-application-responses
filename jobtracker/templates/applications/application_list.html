@@ -5,6 +5,35 @@
 {% block content %}
     <h1>Мои отклики</h1>
     <a class="primary" href="{% url 'applications:create' %}">Добавить отклик</a>
+    <form class="list-filters" method="get" action="{% url 'applications:list' %}">
+        <div>
+            <label for="filter-q">Поиск по вакансии или компании</label>
+            <input id="filter-q" type="search" name="q" value="{{ q }}" maxlength="{{ search_limit }}"{% if search_error %} aria-invalid="true" aria-describedby="search-error"{% endif %}>
+            {% if search_error %}<p id="search-error" class="errorlist">{{ search_error }}</p>{% endif %}
+        </div>
+        <div>
+            <label for="filter-status">Статус</label>
+            <select id="filter-status" name="status">
+                <option value=""{% if not status %} selected{% endif %}>Все статусы</option>
+                {% for value, label in statuses %}
+                    <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="filter-sort">Сортировка</label>
+            <select id="filter-sort" name="sort">
+                {% for value, label in sort_choices %}
+                    <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="actions">
+            <button type="submit">Применить</button>
+            <a href="{% url 'applications:list' %}">Сбросить</a>
+        </div>
+    </form>
+    <p>Найдено откликов: {{ applications|length }}</p>
     <ul class="records">
         {% for application in applications %}
             <li>
@@ -21,7 +50,7 @@
                 </div>
             </li>
         {% empty %}
-            <li>У вас пока нет откликов.</li>
+            <li>{% if no_matches %}По заданным параметрам ничего не найдено.{% else %}У вас пока нет откликов.{% endif %}</li>
         {% endfor %}
     </ul>
 {% endblock %}
