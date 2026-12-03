@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import F, Q
+from django.db.models import Count, F, Q
 from django.urls import reverse_lazy
 from django.views.generic import (
     CreateView,
@@ -16,8 +16,50 @@ from .mixins import OwnerRequiredMixin
 from .models import JobApplication
 
 
+def _percentage(count, total):
+    return round(100 * count / total, 1) if total else 0
+
+
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "applications/dashboard.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        applications = JobApplication.objects.filter(user=self.request.user)
+        status = JobApplication.Status
+        stats = applications.aggregate(
+            total=Count("pk"),
+            **{stage.value: Count("pk", filter=Q(status=stage)) for stage in status},
+        )
+        submitted = sum(
+            stats[stage]
+            for stage in (
+                status.APPLIED,
+                status.INTERVIEW,
+                status.OFFER,
+                status.REJECTED,
+            )
+        )
+        stats["submitted_total"] = submitted
+
+        context.update(
+            stats=stats,
+            interview_percentage=_percentage(stats[status.INTERVIEW], submitted),
+            offer_conversion=_percentage(stats[status.OFFER], submitted),
+            status_distribution=[
+                {
+                    "status": stage.value,
+                    "label": stage.label,
+                    "count": stats[stage],
+                    "percentage": _percentage(stats[stage], stats["total"]),
+                }
+                for stage in status
+            ],
+            recent_applications=applications.only(
+                "title", "company", "status", "salary", "created_at"
+            ).order_by("-created_at", "-id")[:5],
+        )
+        return context
 
 
 class JobApplicationListView(OwnerRequiredMixin, ListView):
