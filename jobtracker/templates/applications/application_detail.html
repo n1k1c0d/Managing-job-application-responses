@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ application.title }} · JobTracker{% endblock %}
+{% block main_class %}record-page{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'applications:list' %}">К списку откликов</a>
+    <article class="card panel detail-card">
+        <div class="detail-title">
+            {% include "includes/status_badge.html" with status=application.status label=application.get_status_display only %}
+            <h1>{{ application.title }}</h1><p class="subtle">{{ application.company }}</p>
+        </div>
+        <dl class="fact-grid">
+            <div><dt>Зарплата в месяц</dt><dd>{% if application.salary != None %}{{ application.salary }} ₽{% else %}Не указана{% endif %}</dd></div>
+            <div><dt>Ссылка на вакансию</dt><dd>{% if vacancy_link %}<a href="{{ vacancy_link }}">{{ vacancy_link }}</a>{% else %}{{ application.vacancy_url|default:"Не указана" }}{% endif %}</dd></div>
+            <div><dt>Дата отклика</dt><dd>{{ application.applied_at|date:"d.m.Y"|default:"Не указана" }}</dd></div>
+            <div><dt>Собеседование</dt><dd>{{ application.interview_at|date:"d.m.Y H:i"|default:"Не назначено" }}</dd></div>
+            <div><dt>Повторный контакт</dt><dd>{{ application.follow_up_at|date:"d.m.Y"|default:"Не назначен" }}</dd></div>
+            <div><dt>Дата создания</dt><dd>{{ application.created_at|date:"d.m.Y H:i" }}</dd></div>
+            <div><dt>Дата изменения</dt><dd>{{ application.updated_at|date:"d.m.Y H:i" }}</dd></div>
+        </dl>
+        <h2>Заметки</h2><p class="notes">{{ application.notes|default:"Нет заметок" }}</p>
+        <div class="form-actions"><a class="btn btn-primary" href="{% url 'applications:update' application.pk %}">Редактировать</a><a class="btn btn-outline-danger" href="{% url 'applications:delete' application.pk %}">Удалить</a></div>
+    </article>
+{% endblock %}

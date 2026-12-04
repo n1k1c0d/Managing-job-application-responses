@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Мои отклики · JobTracker{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <h1>Мои отклики</h1>
+        <a class="btn btn-primary add-link" href="{% url 'applications:create' %}">Добавить отклик</a>
+    </div>
+    <form class="card panel list-filters" method="get" action="{% url 'applications:list' %}">
+        <div>
+            <label class="form-label" for="filter-q">Поиск по вакансии или компании</label>
+            <input class="form-control{% if search_error %} is-invalid{% endif %}" id="filter-q" type="search" name="q" value="{{ q }}" maxlength="{{ search_limit }}"{% if search_error %} aria-invalid="true" aria-describedby="search-error"{% endif %}>
+            {% if search_error %}<p id="search-error" class="errorlist">{{ search_error }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="form-label" for="filter-status">Статус</label>
+            <select class="form-select" id="filter-status" name="status">
+                <option value=""{% if not status %} selected{% endif %}>Все статусы</option>
+                {% for value, label in statuses %}
+                    <option value="{{ value }}"{% if value == status %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="filter-sort">Сортировка</label>
+            <select class="form-select" id="filter-sort" name="sort">
+                {% for value, label in sort_choices %}
+                    <option value="{{ value }}"{% if value == sort %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Применить</button>
+            <a href="{% url 'applications:list' %}">Сбросить</a>
+        </div>
+    </form>
+    <section class="card mt-3">
+        <div class="panel-heading"><h2>Найдено откликов: {{ applications|length }}</h2></div>
+        {% if applications %}
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Таблица откликов">
+                <table class="table data-table align-middle list-table">
+                    <thead><tr><th scope="col">Вакансия и компания</th><th scope="col">Статус</th><th scope="col">Зарплата в месяц</th><th scope="col">Дата отклика</th><th scope="col">Действия</th></tr></thead>
+                    <tbody>
+                        {% for application in applications %}
+                            <tr>
+                                <td><a class="record-link" href="{% url 'applications:detail' application.pk %}">{{ application.title }}</a><div class="subtle small">{{ application.company }}</div></td>
+                                <td>{% include "includes/status_badge.html" with status=application.status label=application.get_status_display only %}</td>
+                                <td>{% if application.salary != None %}{{ application.salary }} ₽{% else %}Не указана{% endif %}</td>
+                                <td>{{ application.applied_at|date:"d.m.Y"|default:"Не указана" }}</td>
+                                <td><div class="table-actions">
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'applications:detail' application.pk %}">Открыть</a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'applications:update' application.pk %}">Изменить</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'applications:delete' application.pk %}">Удалить</a>
+                                </div></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">{% if no_matches %}По заданным параметрам ничего не найдено.{% else %}У вас пока нет откликов.{% endif %}</p>
+        {% endif %}
+    </section>
+{% endblock %}

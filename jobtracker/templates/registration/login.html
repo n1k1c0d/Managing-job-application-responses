@@ -1,13 +1,15 @@
 {% extends "base.html" %}
-
-{% block title %}Вход · JobTracker{% endblock %}
-
+{% block title %}Вход в JobTracker · JobTracker{% endblock %}
+{% block main_class %}auth-page{% endblock %}
 {% block content %}
-    <h1>Вход в JobTracker</h1>
-    <form method="post" action="{% url 'accounts:login' %}">
-        {% csrf_token %}
-        <div class="fields">{{ form.as_div }}</div>
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button type="submit">Войти</button>
-    </form>
+    <section class="card auth-card">
+        <h1>Вход в JobTracker</h1>
+        <form method="post" action="{% url 'accounts:login' %}">
+            {% csrf_token %}
+            {% include "includes/form_fields.html" %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button class="btn btn-primary w-100 mt-4" type="submit">Войти</button>
+        </form>
+        <p class="form-footer">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+    </section>
 {% endblock %}
