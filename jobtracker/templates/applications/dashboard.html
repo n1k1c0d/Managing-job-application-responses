@@ -16,6 +16,18 @@
         <div class="card kpi status-rejected"><dt>Отказов</dt><dd>{{ stats.rejected }}</dd></div>
     </dl>
 
+    <section class="card panel mb-3" aria-labelledby="reminders-title">
+        <h2 id="reminders-title">Требуют внимания</h2>
+        <div class="row g-3 mt-1">
+            {% include "includes/reminder_group.html" with title="Просроченные контакты" tone="danger" events=overdue_follow_ups count=overdue_count only %}
+            {% include "includes/reminder_group.html" with title="Контакты на сегодня" tone="warning" events=today_follow_ups count=today_count only %}
+            {% include "includes/reminder_group.html" with title="Предстоящие собеседования" tone="primary" events=upcoming_interviews count=upcoming_interviews_count interview=True only %}
+        </div>
+        {% if not overdue_count and not today_count and not upcoming_interviews_count %}
+            <p class="subtle small mt-3 mb-0">На данный момент нет событий, требующих внимания.</p>
+        {% endif %}
+    </section>
+
     <div class="row g-3 mb-3">
         <div class="col-lg-7">
             <section class="card panel h-100">
