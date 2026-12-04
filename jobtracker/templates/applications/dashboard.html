@@ -1,71 +1,71 @@
 {% extends "base.html" %}
 {% load l10n %}
-
 {% block title %}Личный кабинет · JobTracker{% endblock %}
-{% block main_class %}workspace dashboard{% endblock %}
-
 {% block content %}
-    <div class="dashboard-heading">
-        <div>
-            <h1>Личный кабинет</h1>
-            <p>Добро пожаловать, {{ user.get_username }}!</p>
-        </div>
-        <a class="primary" href="{% url 'applications:create' %}">Добавить отклик</a>
+    <div class="page-heading">
+        <div><h1>Обзор откликов</h1><p>Добро пожаловать, {{ user.get_username }}!</p></div>
+        <a class="btn btn-primary add-link" href="{% url 'applications:create' %}">Добавить отклик</a>
     </div>
 
-    <h2>Основные показатели</h2>
-    <dl class="dashboard-totals">
-        <div><dt>Всего вакансий</dt><dd>{{ stats.total }}</dd></div>
-        <div><dt>Отправлено откликов</dt><dd>{{ stats.submitted_total }}</dd></div>
-        <div><dt>В статусе собеседования</dt><dd>{{ stats.interview }}</dd></div>
-        <div><dt>Получено офферов</dt><dd>{{ stats.offer }}</dd></div>
-        <div><dt>Отказов</dt><dd>{{ stats.rejected }}</dd></div>
+    <h2 class="visually-hidden">Основные показатели</h2>
+    <dl class="kpi-grid">
+        <div class="card kpi kpi-total"><dt>Всего вакансий</dt><dd>{{ stats.total }}</dd></div>
+        <div class="card kpi status-applied"><dt>Отправлено откликов</dt><dd>{{ stats.submitted_total }}</dd></div>
+        <div class="card kpi status-interview"><dt>В статусе собеседования</dt><dd>{{ stats.interview }}</dd></div>
+        <div class="card kpi status-offer"><dt>Получено офферов</dt><dd>{{ stats.offer }}</dd></div>
+        <div class="card kpi status-rejected"><dt>Отказов</dt><dd>{{ stats.rejected }}</dd></div>
     </dl>
 
-    <div class="dashboard-breakdown">
-        <div>
-            <h2>Конверсия</h2>
-            <p class="helptext">Доли от всех отправленных откликов по их текущему статусу.</p>
-            <dl class="dashboard-rates">
-                <div><dt>Доля в статусе собеседования</dt><dd>{{ interview_percentage|floatformat:"-1" }}%</dd></div>
-                <div><dt>Конверсия в оффер</dt><dd>{{ offer_conversion|floatformat:"-1" }}%</dd></div>
-            </dl>
+    <div class="row g-3 mb-3">
+        <div class="col-lg-7">
+            <section class="card panel h-100">
+                <h2>Распределение по статусам</h2>
+                <ul class="distribution">
+                    {% for row in status_distribution %}
+                        <li class="status-{{ row.status }}">
+                            <span id="label-{{ row.status }}">{{ row.label }}</span>
+                            <div class="progress" role="progressbar" aria-labelledby="label-{{ row.status }}" aria-valuenow="{{ row.percentage|unlocalize }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: {{ row.percentage|unlocalize }}%"></div>
+                            </div>
+                            <span class="distribution-count">{{ row.count }}</span><span class="percentage">{{ row.percentage|floatformat:"-1" }}%</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
         </div>
-        <div>
-            <h2>Распределение по статусам</h2>
-            <ul class="dashboard-distribution">
-                {% for row in status_distribution %}
-                    <li>
-                        <div><span id="status-{{ row.status }}">{{ row.label }}</span><span>{{ row.count }} · {{ row.percentage|floatformat:"-1" }}%</span></div>
-                        <progress max="100" value="{{ row.percentage|unlocalize }}" aria-labelledby="status-{{ row.status }}"></progress>
-                    </li>
-                {% endfor %}
-            </ul>
+        <div class="col-lg-5">
+            <section class="card panel h-100">
+                <h2>Конверсия</h2>
+                <p class="subtle small">Доли от всех отправленных откликов по их текущему статусу.</p>
+                <dl class="rates">
+                    <div><dt>Доля в статусе собеседования</dt><dd>{{ interview_percentage|floatformat:"-1" }}%</dd></div>
+                    <div><dt>Конверсия в оффер</dt><dd>{{ offer_conversion|floatformat:"-1" }}%</dd></div>
+                </dl>
+            </section>
         </div>
     </div>
 
-    <div class="dashboard-heading">
-        <h2>Последние отклики</h2>
-        <a href="{% url 'applications:list' %}">Все отклики</a>
-    </div>
-    {% if recent_applications %}
-        <div class="dashboard-table">
-            <table aria-label="Последние отклики">
-                <thead><tr><th scope="col">Вакансия</th><th scope="col">Компания</th><th scope="col">Статус</th><th scope="col">Зарплата в месяц</th><th scope="col">Дата создания</th></tr></thead>
-                <tbody>
-                    {% for application in recent_applications %}
-                        <tr>
-                            <td><a href="{% url 'applications:detail' application.pk %}">{{ application.title }}</a></td>
-                            <td>{{ application.company }}</td>
-                            <td>{{ application.get_status_display }}</td>
-                            <td>{% if application.salary != None %}{{ application.salary }} ₽{% else %}Не указана{% endif %}</td>
-                            <td>{{ application.created_at|date:"d.m.Y" }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    {% else %}
-        <p>У вас пока нет откликов.</p>
-    {% endif %}
+    <section class="card">
+        <div class="panel-heading"><h2>Последние отклики</h2><a href="{% url 'applications:list' %}">Все отклики</a></div>
+        {% if recent_applications %}
+            <div class="table-responsive" tabindex="0" role="region" aria-label="Последние отклики">
+                <table class="table align-middle data-table">
+                    <thead><tr><th scope="col">Вакансия</th><th scope="col">Компания</th><th scope="col">Статус</th><th scope="col">Зарплата в месяц</th><th scope="col">Дата создания</th></tr></thead>
+                    <tbody>
+                        {% for application in recent_applications %}
+                            <tr>
+                                <td><a class="record-link" href="{% url 'applications:detail' application.pk %}">{{ application.title }}</a></td>
+                                <td>{{ application.company }}</td>
+                                <td>{% include "includes/status_badge.html" with status=application.status label=application.get_status_display only %}</td>
+                                <td>{% if application.salary != None %}{{ application.salary }} ₽{% else %}Не указана{% endif %}</td>
+                                <td>{{ application.created_at|date:"d.m.Y" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">У вас пока нет откликов.</p>
+        {% endif %}
+    </section>
 {% endblock %}

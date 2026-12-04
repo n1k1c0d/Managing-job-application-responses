@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-
 {% block title %}Регистрация · JobTracker{% endblock %}
-
+{% block main_class %}auth-page{% endblock %}
 {% block content %}
-    <h1>Регистрация</h1>
-    <form method="post" action="{% url 'accounts:register' %}">
-        {% csrf_token %}
-        <div class="fields">{{ form.as_div }}</div>
-        <button type="submit">Создать аккаунт</button>
-    </form>
+    <section class="card auth-card">
+        <h1>Регистрация</h1>
+        <form method="post" action="{% url 'accounts:register' %}">
+            {% csrf_token %}
+            {% include "includes/form_fields.html" %}
+            <button class="btn btn-primary w-100 mt-4" type="submit">Создать аккаунт</button>
+        </form>
+        <p class="form-footer">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
+    </section>
 {% endblock %}

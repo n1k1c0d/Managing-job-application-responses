@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-
 {% block title %}Удалить отклик · JobTracker{% endblock %}
+{% block main_class %}auth-page{% endblock %}
 {% block content %}
-    <h1>Удалить отклик?</h1>
-    <p>Отклик «{{ application.title }}» в компании «{{ application.company }}» будет удалён без возможности восстановления.</p>
-    <form method="post" class="actions">
-        {% csrf_token %}
-        <button type="submit" class="danger">Удалить отклик</button>
-        <a href="{% url 'applications:detail' application.pk %}">Отмена</a>
-    </form>
+    <section class="card panel">
+        <h1>Удалить отклик?</h1>
+        <p class="alert alert-warning">Отклик «{{ application.title }}» в компании «{{ application.company }}» будет удалён без возможности восстановления.</p>
+        <form method="post" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Удалить отклик</button>
+            <a class="btn btn-outline-secondary" href="{% url 'applications:detail' application.pk %}">Отмена</a>
+        </form>
+    </section>
 {% endblock %}

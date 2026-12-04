@@ -1,0 +1,3 @@
+{% for message in messages %}
+    <div class="alert alert-{% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}danger{% elif message.level == DEFAULT_MESSAGE_LEVELS.WARNING %}warning{% elif message.level == DEFAULT_MESSAGE_LEVELS.SUCCESS %}success{% else %}info{% endif %}" role="{% if message.level >= DEFAULT_MESSAGE_LEVELS.WARNING %}alert{% else %}status{% endif %}">{{ message }}</div>
+{% endfor %}

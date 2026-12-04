@@ -105,8 +105,8 @@ def test_distribution_uses_total_and_model_labels(dashboard, sample):
         for stage, (count, pct) in zip(Status, expected, strict=True)
     ]
     html = response.content.decode()
-    assert 'value="33.3"' in html and "33,3%" in html
-    assert html.count("<progress ") == len(Status)
+    assert 'aria-valuenow="33.3"' in html and "33,3%" in html
+    assert html.count('role="progressbar"') == len(Status)
 
 
 def test_submission_uses_status_even_without_application_date(dashboard, owner):

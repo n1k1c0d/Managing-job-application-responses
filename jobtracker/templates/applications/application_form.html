@@ -1,14 +1,18 @@
 {% extends "base.html" %}
-
 {% block title %}{% if object %}Редактировать отклик{% else %}Новый отклик{% endif %} · JobTracker{% endblock %}
+{% block main_class %}record-page{% endblock %}
 {% block content %}
-    <h1>{% if object %}Редактировать отклик{% else %}Новый отклик{% endif %}</h1>
-    <form method="post">
-        {% csrf_token %}
-        <div class="fields">{{ form.as_div }}</div>
-        <div class="actions">
-            <button type="submit">Сохранить</button>
-            {% if object %}<a href="{% url 'applications:detail' object.pk %}">Отмена</a>{% else %}<a href="{% url 'applications:list' %}">Отмена</a>{% endif %}
-        </div>
-    </form>
+    <a class="back-link" href="{% url 'applications:list' %}">К списку откликов</a>
+    <section class="card panel">
+        <h1>{% if object %}Редактировать отклик{% else %}Новый отклик{% endif %}</h1>
+        <p class="subtle small mb-4">Обязательные поля отмечены звёздочкой.</p>
+        <form class="application-form" method="post">
+            {% csrf_token %}
+            {% include "includes/form_fields.html" %}
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+                <a class="btn btn-outline-secondary" href="{% if object %}{% url 'applications:detail' object.pk %}{% else %}{% url 'applications:list' %}{% endif %}">Отмена</a>
+            </div>
+        </form>
+    </section>
 {% endblock %}

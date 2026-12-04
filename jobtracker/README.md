@@ -2,9 +2,15 @@
 
 JobTracker помогает вести отклики на вакансии. Пользователи могут самостоятельно зарегистрироваться и войти в личный кабинет. В личном кабинете можно сохранить вакансию, записать зарплату и дату собеседования, обновить статус или удалить отклик.
 
+В «Обзоре» видны статистика и последние вакансии. В разделе «Мои отклики» можно искать вакансии по должности или компании, выбирать статус, сортировать по дате или зарплате. На телефоне навигация открывается кнопкой «Меню», а таблицы прокручиваются горизонтально.
+
+![Обзор девяти демонстрационных вакансий с распределением по статусам и последними откликами](docs/screenshots/dashboard.png)
+
+[Список откликов](docs/screenshots/applications.png) · [Карточка](docs/screenshots/application-detail.png) · [Форма редактирования](docs/screenshots/application-form.png) · [Вход](docs/screenshots/login.png) · [Обзор на телефоне](docs/screenshots/mobile-dashboard.png)
+
 ## Технологический стек
 
-Приложение работает на Python 3.12 и Django 5.2. Django ORM обращается к PostgreSQL 16 через Psycopg 3. Настройки из `.env` читает python-dotenv. Зависимости устанавливает uv, тесты выполняют pytest и pytest-django, стиль кода проверяет Ruff.
+Приложение работает на Python 3.12 и Django 5.2. Django ORM обращается к PostgreSQL 16 через Psycopg 3. Настройки из `.env` читает python-dotenv. Зависимости устанавливает uv, тесты выполняют pytest и pytest-django, стиль кода проверяет Ruff. Страницы формируются Django Templates. Bootstrap 5.3.9 и CSS проекта поставляются локально через Django Static Files.
 
 ## Первый запуск в PowerShell
 
@@ -78,6 +84,7 @@ uv run python manage.py runserver
 uv sync --locked
 uv run python manage.py check
 uv run python manage.py makemigrations --check --dry-run
+uv run python manage.py collectstatic --noinput
 uv run python manage.py migrate
 uv run pytest -q -ra
 uv run ruff check .
