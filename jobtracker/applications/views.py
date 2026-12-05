@@ -3,6 +3,7 @@ from datetime import datetime, time, timedelta
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, F, Q
+from django.http import HttpResponse
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import (
@@ -12,8 +13,10 @@ from django.views.generic import (
     ListView,
     TemplateView,
     UpdateView,
+    View,
 )
 
+from .export import write_applications_csv
 from .forms import JobApplicationForm
 from .mixins import OwnerRequiredMixin
 from .models import JobApplication
@@ -159,6 +162,34 @@ class JobApplicationListView(OwnerRequiredMixin, ListView):
             and self.owned_applications.exists(),
         )
         return context
+
+
+class JobApplicationExportView(LoginRequiredMixin, View):
+    def get(self, request):
+        applications = (
+            JobApplication.objects.filter(user=request.user)
+            .only(
+                "title",
+                "company",
+                "status",
+                "salary",
+                "applied_at",
+                "interview_at",
+                "follow_up_at",
+                "vacancy_url",
+            )
+            .order_by("-created_at", "-id")
+        )
+        filename = f"jobtracker_applications_{timezone.localdate().isoformat()}.csv"
+        response = HttpResponse(
+            content_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "private, no-store",
+            },
+        )
+        write_applications_csv(response, applications.iterator())
+        return response
 
 
 class JobApplicationDetailView(OwnerRequiredMixin, DetailView):

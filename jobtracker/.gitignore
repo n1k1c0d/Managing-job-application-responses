@@ -20,3 +20,4 @@ htmlcov/
 .DS_Store
 Thumbs.db
 /staticfiles/
+jobtracker_applications_*.csv

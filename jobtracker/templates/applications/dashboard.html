@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><h1>Обзор откликов</h1><p>Добро пожаловать, {{ user.get_username }}!</p></div>
-        <a class="btn btn-primary add-link" href="{% url 'applications:create' %}">Добавить отклик</a>
+        {% include "includes/application_actions.html" %}
     </div>
 
     <h2 class="visually-hidden">Основные показатели</h2>
