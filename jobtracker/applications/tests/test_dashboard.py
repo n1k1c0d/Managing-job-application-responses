@@ -222,15 +222,17 @@ def test_get_preserves_records(dashboard, sample, other):
 
 
 @pytest.mark.parametrize("size", [0, 30])
-def test_render_uses_two_business_queries(dashboard, owner, size):
+def test_render_uses_five_business_queries(dashboard, owner, size):
     add_records(owner, [Status.INTERVIEW] * size)
+    owner.applications.update(follow_up_at=date(2000, 1, 1))
     with CaptureQueriesContext(connection) as captured:
         dashboard()
     sql = [entry["sql"].upper() for entry in captured]
     table = JobApplication._meta.db_table.upper()
     business = [statement for statement in sql if table in statement]
-    assert len(business) == 2
-    aggregate, recent = business
+    assert len(business) == 5
+    (aggregate,) = [query for query in business if "COUNT(" in query]
+    (recent,) = [query for query in business if "LIMIT 5" in query]
     assert "COUNT(" in aggregate and aggregate.count("FILTER (WHERE") == len(Status)
     assert "LIMIT 5" in recent and "ORDER BY" in recent
     system = [statement for statement in sql if table not in statement]

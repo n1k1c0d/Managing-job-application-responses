@@ -1,0 +1,17 @@
+<div class="col-12 col-lg-4">
+    <h3 class="fs-6 d-flex justify-content-between align-items-center gap-2 rounded px-3 py-2 mb-0 bg-{{ tone }}-subtle text-{{ tone }}-emphasis">
+        <span>{{ title }}</span><span class="badge rounded-pill bg-white text-{{ tone }}-emphasis">{{ count }}</span>
+    </h3>
+    {% if events %}
+        <ul class="list-unstyled mb-0">
+            {% for event in events %}
+                <li class="border-bottom py-2 px-2">
+                    <p class="mb-0"><a class="record-link" href="{% url 'applications:detail' event.pk %}">{{ event.title }}</a></p>
+                    <p class="small subtle mb-1">{{ event.company }}</p>
+                    <p class="small mb-1">{% if interview %}Собеседование · {{ event.interview_at|date:"d.m.Y H:i" }}{% else %}Повторный контакт · {{ event.follow_up_at|date:"d.m.Y" }}{% endif %}</p>
+                    <a class="small" href="{% url 'applications:update' event.pk %}" aria-label="Редактировать отклик «{{ event.title }}»">Редактировать</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</div>

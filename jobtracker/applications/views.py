@@ -1,7 +1,11 @@
+from datetime import datetime, time, timedelta
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count, F, Q
+from django.http import HttpResponse
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -9,8 +13,10 @@ from django.views.generic import (
     ListView,
     TemplateView,
     UpdateView,
+    View,
 )
 
+from .export import write_applications_csv
 from .forms import JobApplicationForm
 from .mixins import OwnerRequiredMixin
 from .models import JobApplication
@@ -20,11 +26,42 @@ def _percentage(count, total):
     return round(100 * count / total, 1) if total else 0
 
 
+def _reminder_context(applications, now):
+    today = timezone.localdate(now)
+    period_end = timezone.make_aware(
+        datetime.combine(today + timedelta(days=7), time.min)
+    )
+    status = JobApplication.Status
+    contacts = (
+        applications.filter(status__in=(status.APPLIED, status.INTERVIEW))
+        .only("title", "company", "follow_up_at")
+        .order_by("follow_up_at", "id")
+    )
+    overdue = list(contacts.filter(follow_up_at__lt=today))
+    due_today = list(contacts.filter(follow_up_at=today))
+    interviews = list(
+        applications.filter(
+            status=status.INTERVIEW, interview_at__gte=now, interview_at__lt=period_end
+        )
+        .only("title", "company", "interview_at")
+        .order_by("interview_at", "id")
+    )
+    return {
+        "overdue_follow_ups": overdue,
+        "today_follow_ups": due_today,
+        "upcoming_interviews": interviews,
+        "overdue_count": len(overdue),
+        "today_count": len(due_today),
+        "upcoming_interviews_count": len(interviews),
+    }
+
+
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = "applications/dashboard.html"
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        now = timezone.now()
         applications = JobApplication.objects.filter(user=self.request.user)
         status = JobApplication.Status
         stats = applications.aggregate(
@@ -43,6 +80,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         stats["submitted_total"] = submitted
 
         context.update(
+            **_reminder_context(applications, now),
             stats=stats,
             interview_percentage=_percentage(stats[status.INTERVIEW], submitted),
             offer_conversion=_percentage(stats[status.OFFER], submitted),
@@ -124,6 +162,34 @@ class JobApplicationListView(OwnerRequiredMixin, ListView):
             and self.owned_applications.exists(),
         )
         return context
+
+
+class JobApplicationExportView(LoginRequiredMixin, View):
+    def get(self, request):
+        applications = (
+            JobApplication.objects.filter(user=request.user)
+            .only(
+                "title",
+                "company",
+                "status",
+                "salary",
+                "applied_at",
+                "interview_at",
+                "follow_up_at",
+                "vacancy_url",
+            )
+            .order_by("-created_at", "-id")
+        )
+        filename = f"jobtracker_applications_{timezone.localdate().isoformat()}.csv"
+        response = HttpResponse(
+            content_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{filename}"',
+                "Cache-Control": "private, no-store",
+            },
+        )
+        write_applications_csv(response, applications.iterator())
+        return response
 
 
 class JobApplicationDetailView(OwnerRequiredMixin, DetailView):

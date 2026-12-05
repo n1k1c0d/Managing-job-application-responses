@@ -3,7 +3,7 @@
 {% block content %}
     <div class="page-heading">
         <h1>Мои отклики</h1>
-        <a class="btn btn-primary add-link" href="{% url 'applications:create' %}">Добавить отклик</a>
+        {% include "includes/application_actions.html" %}
     </div>
     <form class="card panel list-filters" method="get" action="{% url 'applications:list' %}">
         <div>

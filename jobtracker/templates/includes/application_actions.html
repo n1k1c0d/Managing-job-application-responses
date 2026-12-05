@@ -1,0 +1,7 @@
+<div>
+    <div class="d-flex flex-wrap justify-content-sm-end gap-2">
+        <a class="btn btn-outline-primary" href="{% url 'applications:export' %}" aria-describedby="csv-scope">Экспорт CSV</a>
+        <a class="btn btn-primary add-link" href="{% url 'applications:create' %}">Добавить отклик</a>
+    </div>
+    <p id="csv-scope" class="small subtle mt-1 text-sm-end">В CSV входят все ваши отклики, включая скрытые фильтрами.</p>
+</div>
